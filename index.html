@@ -97,6 +97,7 @@
   .stat .n{display:block;font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
   .stat .l{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stat[aria-pressed="true"]{border-color:rgba(45,106,79,.55);box-shadow:0 0 0 1.5px rgba(45,106,79,.35), var(--shadow)}
+  #statAvailable .n{color:var(--green)}
   #statApplied .n{color:var(--green)}
   #statWon .n{color:var(--gold)}
   #statCancelled .n{color:#9A9E96}
@@ -150,8 +151,8 @@
     border:1px solid rgba(228,221,207,.7);
   }
   .tabs button{
-    flex:1 1 0;min-width:0;height:36px;border-radius:11px;font-size:13.5px;font-weight:600;
-    color:#7E837B;letter-spacing:-.04em;white-space:nowrap;padding:0 2px;
+    flex:1 1 0;min-width:0;height:36px;border-radius:11px;font-size:12.5px;font-weight:600;
+    color:#7E837B;letter-spacing:-.045em;white-space:nowrap;padding:0 1px;
     transition:background .15s ease,color .15s ease,box-shadow .15s ease;
   }
   .tabs button[aria-selected="true"]{
@@ -251,6 +252,36 @@
   .mbtn.check svg{stroke:#A9ADA6}
   .mbtn.check.on{background:var(--green-tint);border-color:#CFE0D6;color:#2A5F45}
   .mbtn.check.on svg{stroke:var(--green)}
+
+  /* ---------- 신청 가능 (공고) ---------- */
+  .camp-head{
+    display:flex;align-items:center;gap:6px;margin:0 2px 9px;
+    font-size:11.5px;color:#8B908A;letter-spacing:-.01em;line-height:1.4;
+  }
+  .camp-head .live{width:6px;height:6px;border-radius:50%;background:var(--green);flex:0 0 auto;box-shadow:0 0 0 3px rgba(45,106,79,.10)}
+  .camp-head b{color:#5D7A68;font-weight:700}
+  .card.camp{cursor:default}
+  .card.camp:active{transform:none;box-shadow:var(--shadow)}
+  .deadline-chip{
+    display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;
+    font-size:11.5px;font-weight:700;background:#F7F1E4;color:#8A6416;white-space:nowrap;
+  }
+  .deadline-chip.soon{background:#FBEDE6;color:#BB4A2B}
+  .deadline-chip.over{background:#F1F0EB;color:#9A9E96}
+  .camp-offer{margin-top:8px;font-size:13px;line-height:1.5;color:#5F665F;letter-spacing:-.01em;word-break:keep-all}
+  .camp-note{margin-top:4px;font-size:11.5px;line-height:1.45;color:#9AA097;letter-spacing:-.01em;word-break:keep-all}
+  .mbtn.apply{
+    background:linear-gradient(180deg,#34795B,#2D6A4F);border-color:transparent;color:#fff;padding:0 14px;
+    box-shadow:0 6px 14px -10px rgba(45,106,79,.9);
+  }
+  .mbtn.hide{color:#8B908A;border-color:var(--line);background:#fff}
+  .card.camp.is-done{background:#FCFDFB;border-color:#E4ECE5}
+  .card.camp.is-done .card-title{color:#5F6B62}
+  .done-tag{
+    display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:7px;
+    font-size:11.5px;font-weight:700;background:var(--green-tint);color:#2D6A4F;white-space:nowrap;
+  }
+  .done-tag svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 
   /* ---------- empty ---------- */
   .empty{padding:46px 20px;text-align:center;color:var(--muted)}
@@ -376,7 +407,7 @@
     .stat .n{font-size:19px}
     .stat .l{font-size:10px}
     .addbtn{padding:0 13px;font-size:14px}
-    .tabs button{font-size:12.5px}
+    .tabs button{font-size:11.5px;letter-spacing:-.05em}
     .mbtn{padding:0 9px;font-size:12px}
     .mbtn.win{padding:0 12px}
   }
@@ -409,10 +440,10 @@
   </header>
 
   <section class="stats" aria-label="요약">
-    <button class="stat" id="statAll" aria-pressed="false">
-      <span class="n" id="countAll">0</span><span class="l">전체</span>
+    <button class="stat" id="statAvailable" aria-pressed="true">
+      <span class="n" id="countAvailable">0</span><span class="l">신청 가능</span>
     </button>
-    <button class="stat" id="statApplied" aria-pressed="true">
+    <button class="stat" id="statApplied" aria-pressed="false">
       <span class="n" id="countApplied">0</span><span class="l">신청중</span>
     </button>
     <button class="stat" id="statWon" aria-pressed="false">
@@ -440,7 +471,8 @@
 
   <div class="filterrow">
     <div class="tabs" role="tablist" aria-label="목록 전환">
-      <button role="tab" data-tab="applied" aria-selected="true">신청한 곳</button>
+      <button role="tab" data-tab="available" aria-selected="true">신청 가능</button>
+      <button role="tab" data-tab="applied" aria-selected="false">신청한 곳</button>
       <button role="tab" data-tab="won" aria-selected="false">당첨된 곳</button>
       <button role="tab" data-tab="cancelled" aria-selected="false">취소함</button>
       <button role="tab" data-tab="all" aria-selected="false">전체</button>
@@ -542,6 +574,12 @@
           <span><span class="t">예시 데이터 다시 넣기</span><span class="d">앱 사용법을 볼 때만 쓰세요 (기존 목록은 유지)</span></span>
         </button>
       </div>
+      <div class="setgroup" id="groupHidden">
+        <button class="setrow" type="button" id="setUnhide">
+          <span><span class="t">숨긴 공고 다시 보기</span><span class="d" id="unhideDesc">‘관심 없음’으로 숨긴 공고 0건</span></span>
+          <span class="chev">›</span>
+        </button>
+      </div>
       <div class="setgroup">
         <button class="setrow danger" type="button" id="setResetAll">
           <span><span class="t">전체 기록 삭제</span><span class="d">저장된 체험단 기록을 모두 지웁니다</span></span>
@@ -576,17 +614,22 @@
   var PLATFORMS = ["리뷰노트","미블","무신사","강남맛집","포포몬","디너의여왕","기타"];
   var STATUSES = ["applied","won","cancelled"];
   var WEEK = ["일","월","화","수","목","금","토"];
-  var TAB_LABEL = { applied:"신청한 곳", won:"당첨된 곳", cancelled:"취소함", all:"전체" };
-  var STAT_LABEL = { applied:"신청중", won:"당첨", cancelled:"취소", all:"전체" };
+  var TAB_LABEL = { available:"신청 가능", applied:"신청한 곳", won:"당첨된 곳", cancelled:"취소함", all:"전체" };
+  var STAT_LABEL = { available:"신청 가능", applied:"신청중", won:"당첨", cancelled:"취소", all:"전체" };
 
   /* ---------------- state ---------------- */
   var state = {
     items: [],
-    tab: "applied",     // applied | won | cancelled | all
+    tab: "available",   // available | applied | won | cancelled | all
     platform: "all",
     q: "",
     sample: false,
-    sampleNoteHidden: false
+    sampleNoteHidden: false,
+    campaigns: [],                              // campaigns.json 공고
+    campUpdatedAt: "",
+    campLoaded: false,
+    campError: false,
+    hidden: []                                  // 관심 없음으로 숨긴 공고 id
   };
   var editingId = null;
   var formPlatform = "리뷰노트";
@@ -672,6 +715,7 @@
         state.items = list.map(normalize).filter(Boolean);
         state.sample = !!(data && data.sample);
         state.sampleNoteHidden = !!(data && data.sampleNoteHidden);
+        state.hidden = (data && Array.isArray(data.hidden)) ? data.hidden.filter(function(x){ return typeof x === "string"; }) : [];
       } catch(e){
         try { localStorage.setItem(STORE_KEY + "_broken_" + Date.now(), raw); } catch(err){}
         state.items = [];
@@ -706,6 +750,7 @@
       savedAt: new Date().toISOString(),
       sample: state.sample,
       sampleNoteHidden: state.sampleNoteHidden,
+      hidden: state.hidden,
       items: state.items
     };
     try {
@@ -862,6 +907,132 @@
     }).sort(compare);
   }
 
+  /* ---------------- campaigns (신청 가능) ---------------- */
+  function normalizeCampaign(c){
+    if(!c || typeof c !== "object") return null;
+    var title = typeof c.title === "string" ? c.title.trim() : "";
+    if(!title) return null;
+    return {
+      id: typeof c.id === "string" && c.id ? c.id : ("camp-" + title),
+      title: title.slice(0,90),
+      platform: typeof c.platform === "string" && c.platform ? c.platform : "기타",
+      category: typeof c.category === "string" ? c.category : "",
+      deadline: parseISO(c.deadline) ? c.deadline : "",
+      url: typeof c.url === "string" ? c.url.slice(0,500) : "",
+      summary: typeof c.summary === "string" ? c.summary.slice(0,300) : "",
+      note: typeof c.note === "string" ? c.note.slice(0,300) : ""
+    };
+  }
+  function campaignsOf(){ return state.campaigns; }
+  function isHiddenCampaign(id){ return state.hidden.indexOf(id) >= 0; }
+  function isCampaignApplied(c){
+    return state.items.some(function(it){ return !!it.link && it.link === c.url; });
+  }
+  function visibleCampaigns(){
+    return state.campaigns.filter(function(c){ return !isHiddenCampaign(c.id); });
+  }
+  function campaignMatchesQuery(c, q){
+    if(!q) return true;
+    var hay = [c.title, c.platform, c.category, c.summary, c.note].join(" ").toLowerCase();
+    return hay.indexOf(q.toLowerCase()) >= 0;
+  }
+  function filteredCampaigns(){
+    return state.campaigns.filter(function(c){
+      if(isHiddenCampaign(c.id)) return false;
+      if(state.platform !== "all" && c.platform !== state.platform) return false;
+      if(!campaignMatchesQuery(c, state.q.trim())) return false;
+      return true;
+    }).sort(function(a, b){
+      var da = isCampaignApplied(a) ? 1 : 0, db = isCampaignApplied(b) ? 1 : 0;
+      if(da !== db) return da - db;
+      var A = a.deadline || "", B = b.deadline || "";
+      if(A === B) return a.title < b.title ? -1 : (a.title > b.title ? 1 : 0);
+      if(!A) return 1;
+      if(!B) return -1;
+      return A < B ? -1 : 1;
+    });
+  }
+  function fmtCampUpdated(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || "");
+    return m ? (m[1] + "." + m[2] + "." + m[3] + " " + m[4] + ":" + m[5]) : "";
+  }
+  function daysLeft(iso){
+    if(!iso) return null;
+    var p = iso.split("-");
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return Math.round((d.getTime() - todayDate().getTime()) / 86400000);
+  }
+  function deadlineLabel(iso){
+    if(!iso) return "마감일 미정";
+    var p = iso.split("-");
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var left = daysLeft(iso);
+    var tail = left === 0 ? "오늘 마감" : (left > 0 ? "D-" + left : "마감 지남");
+    return Number(p[1]) + "." + p[2] + " (" + WEEK[d.getDay()] + ") · " + tail;
+  }
+  function loadCampaigns(){
+    var done = function(){ state.campLoaded = true; render(); };
+    try {
+      fetch("./campaigns.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function(r){
+          if(!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function(d){
+          var list = Array.isArray(d) ? d : (d && Array.isArray(d.items) ? d.items : []);
+          state.campaigns = list.map(normalizeCampaign).filter(Boolean);
+          state.campUpdatedAt = (d && typeof d.updatedAt === "string") ? d.updatedAt : "";
+          state.campError = false;
+          done();
+        })
+        .catch(function(){ state.campError = true; done(); });
+    } catch(e){
+      state.campError = true;
+      done();
+    }
+  }
+  function applyCampaign(id){
+    var c = state.campaigns.filter(function(x){ return x.id === id; })[0];
+    if(!c || isCampaignApplied(c)) return;
+    var memoParts = [];
+    if(c.summary) memoParts.push(c.summary);
+    if(c.note) memoParts.push(c.note);
+    state.items.push(normalize({
+      id: uid(),
+      title: c.title,
+      platform: PLATFORMS.indexOf(c.platform) >= 0 ? c.platform : "기타",
+      platformCustom: PLATFORMS.indexOf(c.platform) >= 0 ? "" : c.platform,
+      status: "applied",
+      appliedAt: todayISO(),
+      announceAt: "",
+      memo: memoParts.join(" · "),
+      link: c.url,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    }));
+    save();
+    render();
+    toast(c.platform === "무신사"
+      ? "‘신청한 곳’에 담았어요 · 무신사 앱에서 신청을 마쳐 주세요"
+      : "‘신청한 곳’에 담았어요 · 공고에서 신청을 마쳐 주세요");
+  }
+  function hideCampaign(id){
+    if(!id || isHiddenCampaign(id)) return;
+    state.hidden.push(id);
+    save();
+    render();
+    toast("관심 없음으로 숨겼어요 · 설정에서 되돌릴 수 있어요");
+  }
+  function unhideAllCampaigns(){
+    if(!state.hidden.length){ toast("숨긴 공고가 없어요"); return; }
+    var n = state.hidden.length;
+    state.hidden = [];
+    save();
+    closeSettings();
+    render();
+    toast("숨긴 공고 " + n + "건을 다시 보여요");
+  }
+
   /* ---------------- render ---------------- */
   function render(){
     var today = new Date();
@@ -874,14 +1045,15 @@
       else if(i.status === "won") won++;
       else cancelled++;
     });
-    $("countAll").textContent = total;
+    var available = visibleCampaigns().filter(function(c){ return !isCampaignApplied(c); }).length;
+    $("countAvailable").textContent = available;
     $("countApplied").textContent = applied;
     $("countWon").textContent = won;
     $("countCancelled").textContent = cancelled;
     state.sample = state.items.some(function(i){ return i.sample; });
 
     // summary cards mirror the tabs
-    $("statAll").setAttribute("aria-pressed", String(state.tab === "all"));
+    $("statAvailable").setAttribute("aria-pressed", String(state.tab === "available"));
     $("statApplied").setAttribute("aria-pressed", String(state.tab === "applied"));
     $("statWon").setAttribute("aria-pressed", String(state.tab === "won"));
     $("statCancelled").setAttribute("aria-pressed", String(state.tab === "cancelled"));
@@ -918,13 +1090,195 @@
       c.setAttribute("aria-pressed", String(c.getAttribute("data-p") === state.platform));
     });
 
-    var rows = filtered();
     var filtering = !!state.q.trim() || state.platform !== "all";
+    if(state.tab === "available"){
+      var camps = filteredCampaigns();
+      var pool = visibleCampaigns().length;
+      var doneN = camps.filter(isCampaignApplied).length;
+      $("listCount").textContent = filtering
+        ? camps.length + "건 / 전체 " + pool + "건"
+        : "신청 가능 " + (camps.length - doneN) + "건" + (doneN ? " · 완료 " + doneN : "");
+      renderCampaignList(camps);
+      return;
+    }
+
+    var rows = filtered();
     $("listCount").textContent = filtering
       ? rows.length + "건 / 전체 " + total + "건"
       : TAB_LABEL[state.tab] + " " + rows.length + "건";
 
     renderList(rows);
+  }
+
+  function renderCampaignList(rows){
+    var list = $("list");
+    list.textContent = "";
+
+    var head = document.createElement("div");
+    head.className = "camp-head";
+    var live = document.createElement("span");
+    live.className = "live";
+    head.appendChild(live);
+    var txt = document.createElement("span");
+    var up = fmtCampUpdated(state.campUpdatedAt);
+    var label = document.createElement("b");
+    label.textContent = "피클이 찾은 공고";
+    txt.appendChild(document.createTextNode((up ? "업데이트: " + up + " · " : "") ));
+    txt.appendChild(label);
+    head.appendChild(txt);
+    list.appendChild(head);
+
+    if(!state.campLoaded){
+      var loading = document.createElement("div");
+      loading.className = "empty";
+      loading.innerHTML = '<p>공고를 불러오는 중…</p>';
+      list.appendChild(loading);
+      return;
+    }
+    if(state.campError){
+      var errBox = document.createElement("div");
+      errBox.className = "empty";
+      var ep = document.createElement("p");
+      ep.textContent = "공고 목록을 불러오지 못했어요";
+      var es = document.createElement("p");
+      es.className = "sub";
+      es.textContent = "인터넷 연결을 확인하고 다시 시도해 주세요";
+      var retry = document.createElement("button");
+      retry.className = "btn";
+      retry.type = "button";
+      retry.textContent = "다시 불러오기";
+      retry.addEventListener("click", function(){ state.campLoaded = false; state.campError = false; render(); loadCampaigns(); });
+      errBox.appendChild(ep); errBox.appendChild(es); errBox.appendChild(retry);
+      list.appendChild(errBox);
+      return;
+    }
+    if(!rows.length){
+      list.appendChild(campaignEmptyState());
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    rows.forEach(function(c){ frag.appendChild(campaignEl(c)); });
+    list.appendChild(frag);
+  }
+
+  function campaignEmptyState(){
+    var filtering = !!state.q.trim() || state.platform !== "all";
+    var box = document.createElement("div");
+    box.className = "empty";
+    box.innerHTML = '<div class="ico"><svg viewBox="0 0 24 24"><path d="M8 3h8l3 3v15H5V3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>';
+    var p = document.createElement("p");
+    var sub = document.createElement("p");
+    sub.className = "sub";
+    if(filtering){
+      p.textContent = "조건에 맞는 공고가 없어요";
+      sub.textContent = "검색어나 플랫폼 필터를 바꿔 보세요";
+      var clear = document.createElement("button");
+      clear.className = "btn"; clear.type = "button"; clear.textContent = "필터 초기화";
+      clear.addEventListener("click", function(){
+        state.platform = "all"; state.q = "";
+        $("searchInput").value = "";
+        render();
+      });
+      box.appendChild(p); box.appendChild(sub); box.appendChild(clear);
+      return box;
+    }
+    p.textContent = state.campaigns.length ? "지금은 새 공고가 없어요" : "아직 올라온 공고가 없어요";
+    sub.textContent = state.campaigns.length
+      ? "신청했거나 숨긴 공고만 남았어요 · 설정에서 숨긴 공고를 되살릴 수 있어요"
+      : "피클이 매일 아침 무신사·검단 공고를 찾아 여기에 올려요";
+    box.appendChild(p); box.appendChild(sub);
+    return box;
+  }
+
+  function campaignEl(c){
+    var applied = isCampaignApplied(c);
+    var el = document.createElement("article");
+    el.className = "card camp" + (applied ? " is-done" : "");
+    el.setAttribute("data-id", c.id);
+
+    var top = document.createElement("div");
+    top.className = "card-top";
+    var pb = document.createElement("span");
+    pb.className = "badge";
+    pb.setAttribute("data-p", PLATFORMS.indexOf(c.platform) >= 0 ? c.platform : "기타");
+    pb.textContent = c.platform;
+    top.appendChild(pb);
+
+    if(c.category){
+      var cat = document.createElement("span");
+      cat.className = "tstat";
+      cat.textContent = c.category;
+      top.appendChild(cat);
+    }
+    var dl = document.createElement("span");
+    var left = daysLeft(c.deadline);
+    dl.className = "deadline-chip" + (left !== null && left <= 1 ? " soon" : (left !== null && left < 0 ? " over" : ""));
+    dl.textContent = deadlineLabel(c.deadline);
+    top.appendChild(dl);
+
+    if(applied){
+      var tag = document.createElement("span");
+      tag.className = "done-tag";
+      tag.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>신청 완료</span>';
+      top.appendChild(tag);
+    }
+    el.appendChild(top);
+
+    var h = document.createElement("h3");
+    h.className = "card-title";
+    h.textContent = c.title;
+    el.appendChild(h);
+
+    if(c.summary){
+      var offer = document.createElement("p");
+      offer.className = "camp-offer";
+      offer.textContent = c.summary;
+      el.appendChild(offer);
+    }
+    if(c.note){
+      var note = document.createElement("p");
+      note.className = "camp-note";
+      note.textContent = c.note;
+      el.appendChild(note);
+    }
+
+    var actions = document.createElement("div");
+    actions.className = "card-actions";
+
+    if(c.url){
+      var lk = document.createElement("a");
+      lk.className = "mbtn link";
+      lk.href = c.url;
+      lk.target = "_blank";
+      lk.rel = "noopener";
+      lk.innerHTML = '<span>공고 보기</span><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14v5.5A1.5 1.5 0 0 1 16.5 21h-12A1.5 1.5 0 0 1 3 19.5v-12A1.5 1.5 0 0 1 4.5 6H10"/></svg>';
+      lk.setAttribute("aria-label", c.title + " 공고 보기");
+      actions.appendChild(lk);
+    }
+
+    var sp = document.createElement("span");
+    sp.className = "sp";
+    actions.appendChild(sp);
+
+    if(!applied){
+      var ap = document.createElement("button");
+      ap.type = "button";
+      ap.className = "mbtn apply";
+      ap.textContent = "신청했어요";
+      ap.setAttribute("aria-label", c.title + " 신청한 곳에 담기");
+      ap.addEventListener("click", function(ev){ ev.stopPropagation(); applyCampaign(c.id); });
+      actions.appendChild(ap);
+
+      var hd = document.createElement("button");
+      hd.type = "button";
+      hd.className = "mbtn hide";
+      hd.textContent = "관심 없음";
+      hd.setAttribute("aria-label", c.title + " 숨기기");
+      hd.addEventListener("click", function(ev){ ev.stopPropagation(); hideCampaign(c.id); });
+      actions.appendChild(hd);
+    }
+    el.appendChild(actions);
+    return el;
   }
 
   function renderList(rows){
@@ -1378,6 +1732,9 @@
   /* ---------------- settings ---------------- */
   function openSettings(){
     $("setClearSample").hidden = !state.items.some(function(i){ return i.sample; });
+    $("unhideDesc").textContent = state.hidden.length
+      ? "‘관심 없음’으로 숨긴 공고 " + state.hidden.length + "건을 다시 보여요"
+      : "‘관심 없음’으로 숨긴 공고 0건";
     $("settingsBackdrop").classList.add("open");
     document.body.style.overflow = "hidden";
   }
@@ -1430,7 +1787,7 @@
       state.tab = tab;
       render();
     }
-    $("statAll").addEventListener("click", function(){ goTab("all"); });
+    $("statAvailable").addEventListener("click", function(){ goTab("available"); });
     $("statApplied").addEventListener("click", function(){ goTab("applied"); });
     $("statWon").addEventListener("click", function(){ goTab("won"); });
     $("statCancelled").addEventListener("click", function(){ goTab("cancelled"); });
@@ -1457,6 +1814,7 @@
     $("setExport").addEventListener("click", function(){ closeSettings(); setTimeout(exportJSON, 180); });
     $("setImport").addEventListener("click", function(){ closeSettings(); setTimeout(function(){ $("fileInput").click(); }, 180); });
     $("setClearSample").addEventListener("click", clearSample);
+    $("setUnhide").addEventListener("click", unhideAllCampaigns);
     $("setReseed").addEventListener("click", function(){
       ask({
         title: "예시 데이터를 다시 넣을까요?",
@@ -1577,12 +1935,14 @@
   load();
   bind();
   render();
+  loadCampaigns();
 
   // tiny hook for automated checks
   window.__expManager = {
     state: state,
     count: function(){ return state.items.length; },
     filtered: filtered,
+    campaigns: function(){ return filteredCampaigns(); },
     tab: function(t){ state.tab = t; render(); }
   };
 })();
