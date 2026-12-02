@@ -163,6 +163,9 @@
   /* ---------- platform chips ---------- */
   .chips{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .chips::-webkit-scrollbar{display:none}
+  .chips.region-chips{margin-top:6px;padding-top:0}
+  .chips.region-chips .chip{height:30px;font-size:12.5px;padding:0 12px}
+  .chips.region-chips .chip[aria-pressed="true"]{background:#7A6A4A;border-color:#7A6A4A}
   .chip{
     flex:0 0 auto;height:32px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:600;
     color:#6F746D;background:rgba(255,255,255,.9);border:1px solid var(--line);letter-spacing:-.02em;
@@ -204,6 +207,11 @@
   .badge[data-p="포포몬"]{background:#FBF0DC;color:#9C6A12}
   .badge[data-p="디너의여왕"]{background:#F1E9F4;color:#7A4E86}
   .badge[data-p="기타"]{background:#EEF0EF;color:#5D6560}
+  .badge.region{background:#F4F1E9;color:#7A6A4A;border:1px solid #EDE6D6}
+  .badge.region[data-r="검단"]{background:#E9F1EA;color:#35664A;border-color:#D8E7DC}
+  .badge.region[data-r="계양"]{background:#EAEFF7;color:#40568A;border-color:#DBE3F1}
+  .badge.region[data-r="김포"]{background:#FBF1E2;color:#93621C;border-color:#F2E3C9}
+  .badge.region[data-r="배송"]{background:#EFEEEA;color:#6B6F68;border-color:#E6E4DE}
   .tstat{
     display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;
     font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
@@ -480,6 +488,7 @@
   </div>
 
   <div class="chips" id="platformChips" role="group" aria-label="플랫폼 필터"></div>
+  <div class="chips region-chips" id="regionChips" role="group" aria-label="지역 필터" hidden></div>
 
   <div class="listhead">
     <span class="count" id="listCount">신청한 곳 0건</span>
@@ -612,6 +621,7 @@
   var STORE_KEY = "pickle_exp_manager_v2";
   var LEGACY_KEY = "pickle_exp_manager_v1";
   var PLATFORMS = ["리뷰노트","미블","무신사","강남맛집","포포몬","디너의여왕","기타"];
+  var REGIONS = ["검단","계양","김포","배송"];
   var STATUSES = ["applied","won","cancelled"];
   var WEEK = ["일","월","화","수","목","금","토"];
   var TAB_LABEL = { available:"신청 가능", applied:"신청한 곳", won:"당첨된 곳", cancelled:"취소함", all:"전체" };
@@ -622,6 +632,7 @@
     items: [],
     tab: "available",   // available | applied | won | cancelled | all
     platform: "all",
+    region: "all",
     q: "",
     sample: false,
     sampleNoteHidden: false,
@@ -773,6 +784,7 @@
       title: title.slice(0,90),
       platform: platform,
       platformCustom: platform === "기타" ? platformCustom.slice(0,20) : "",
+      region: (typeof it.region === "string" && REGIONS.indexOf(it.region) >= 0) ? it.region : "",
       status: status,
       appliedAt: parseISO(it.appliedAt) ? it.appliedAt : "",
       announceAt: parseISO(it.announceAt) ? it.announceAt : "",
@@ -916,6 +928,7 @@
       id: typeof c.id === "string" && c.id ? c.id : ("camp-" + title),
       title: title.slice(0,90),
       platform: typeof c.platform === "string" && c.platform ? c.platform : "기타",
+      region: (typeof c.region === "string" && REGIONS.indexOf(c.region) >= 0) ? c.region : "",
       category: typeof c.category === "string" ? c.category : "",
       deadline: parseISO(c.deadline) ? c.deadline : "",
       url: typeof c.url === "string" ? c.url.slice(0,500) : "",
@@ -940,6 +953,7 @@
     return state.campaigns.filter(function(c){
       if(isHiddenCampaign(c.id)) return false;
       if(state.platform !== "all" && c.platform !== state.platform) return false;
+      if(state.region !== "all" && c.region !== state.region) return false;
       if(!campaignMatchesQuery(c, state.q.trim())) return false;
       return true;
     }).sort(function(a, b){
@@ -1002,6 +1016,7 @@
       title: c.title,
       platform: PLATFORMS.indexOf(c.platform) >= 0 ? c.platform : "기타",
       platformCustom: PLATFORMS.indexOf(c.platform) >= 0 ? "" : c.platform,
+      region: c.region || "",
       status: "applied",
       appliedAt: todayISO(),
       announceAt: "",
@@ -1090,7 +1105,31 @@
       c.setAttribute("aria-pressed", String(c.getAttribute("data-p") === state.platform));
     });
 
-    var filtering = !!state.q.trim() || state.platform !== "all";
+    // region chips (신청 가능 탭에서만)
+    var rchips = $("regionChips");
+    rchips.hidden = (state.tab !== "available");
+    var rwanted = ["all"].concat(REGIONS);
+    var rhave = Array.prototype.map.call(rchips.children, function(c){ return c.getAttribute("data-r"); }).join("|");
+    if(rhave !== rwanted.join("|")){
+      rchips.textContent = "";
+      rwanted.forEach(function(r){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.setAttribute("data-r", r);
+        b.textContent = r === "all" ? "지역 전체" : r;
+        b.addEventListener("click", function(){
+          state.region = (state.region === r && r !== "all") ? "all" : r;
+          render();
+        });
+        rchips.appendChild(b);
+      });
+    }
+    Array.prototype.forEach.call(rchips.children, function(c){
+      c.setAttribute("aria-pressed", String(c.getAttribute("data-r") === state.region));
+    });
+
+    var filtering = !!state.q.trim() || state.platform !== "all" || state.region !== "all";
     if(state.tab === "available"){
       var camps = filteredCampaigns();
       var pool = visibleCampaigns().length;
@@ -1103,7 +1142,8 @@
     }
 
     var rows = filtered();
-    $("listCount").textContent = filtering
+    var itemFiltering = !!state.q.trim() || state.platform !== "all";
+    $("listCount").textContent = itemFiltering
       ? rows.length + "건 / 전체 " + total + "건"
       : TAB_LABEL[state.tab] + " " + rows.length + "건";
 
@@ -1162,7 +1202,7 @@
   }
 
   function campaignEmptyState(){
-    var filtering = !!state.q.trim() || state.platform !== "all";
+    var filtering = !!state.q.trim() || state.platform !== "all" || state.region !== "all";
     var box = document.createElement("div");
     box.className = "empty";
     box.innerHTML = '<div class="ico"><svg viewBox="0 0 24 24"><path d="M8 3h8l3 3v15H5V3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>';
@@ -1171,11 +1211,11 @@
     sub.className = "sub";
     if(filtering){
       p.textContent = "조건에 맞는 공고가 없어요";
-      sub.textContent = "검색어나 플랫폼 필터를 바꿔 보세요";
+      sub.textContent = "검색어·플랫폼·지역 필터를 바꿔 보세요";
       var clear = document.createElement("button");
       clear.className = "btn"; clear.type = "button"; clear.textContent = "필터 초기화";
       clear.addEventListener("click", function(){
-        state.platform = "all"; state.q = "";
+        state.platform = "all"; state.region = "all"; state.q = "";
         $("searchInput").value = "";
         render();
       });
@@ -1185,7 +1225,7 @@
     p.textContent = state.campaigns.length ? "지금은 새 공고가 없어요" : "아직 올라온 공고가 없어요";
     sub.textContent = state.campaigns.length
       ? "신청했거나 숨긴 공고만 남았어요 · 설정에서 숨긴 공고를 되살릴 수 있어요"
-      : "피클이 매일 아침 무신사·검단 공고를 찾아 여기에 올려요";
+      : "피클이 매일 아침 무신사·검단·계양·김포 공고를 찾아 여기에 올려요";
     box.appendChild(p); box.appendChild(sub);
     return box;
   }
@@ -1203,6 +1243,14 @@
     pb.setAttribute("data-p", PLATFORMS.indexOf(c.platform) >= 0 ? c.platform : "기타");
     pb.textContent = c.platform;
     top.appendChild(pb);
+
+    if(c.region){
+      var rb = document.createElement("span");
+      rb.className = "badge region";
+      rb.setAttribute("data-r", c.region);
+      rb.textContent = c.region;
+      top.appendChild(rb);
+    }
 
     if(c.category){
       var cat = document.createElement("span");
@@ -1294,7 +1342,7 @@
   }
 
   function emptyState(){
-    var filtering = !!state.q.trim() || state.platform !== "all";
+    var filtering = !!state.q.trim() || state.platform !== "all" || state.region !== "all";
     var box = document.createElement("div");
     box.className = "empty";
     box.innerHTML = '<div class="ico"><svg viewBox="0 0 24 24"><path d="M8 3h8l3 3v15H5V3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>';
@@ -1323,7 +1371,7 @@
       var clear = document.createElement("button");
       clear.className = "btn"; clear.type = "button"; clear.textContent = "필터 초기화";
       clear.addEventListener("click", function(){
-        state.platform = "all"; state.q = "";
+        state.platform = "all"; state.region = "all"; state.q = "";
         $("searchInput").value = "";
         render();
       });
@@ -1366,6 +1414,14 @@
     pb.setAttribute("data-p", PLATFORMS.indexOf(pl) >= 0 ? pl : "기타");
     pb.textContent = pl;
     top.appendChild(pb);
+
+    if(it.region){
+      var rgb = document.createElement("span");
+      rgb.className = "badge region";
+      rgb.setAttribute("data-r", it.region);
+      rgb.textContent = it.region;
+      top.appendChild(rgb);
+    }
 
     if(state.tab === "all"){
       var st = document.createElement("span");
