@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>체험단 당첨 관리</title>
+<title>체험단 관리</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F8F4EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,6 +22,9 @@
     --green-2:#35795B;
     --green-deep:#21503C;
     --green-tint:#E9F1EC;
+    --gold:#A06A12;
+    --gold-bg:#FBF3DF;
+    --gold-line:#F0E3C4;
     --ink:#1E2522;
     --ink-2:#4A514C;
     --muted:#8B908A;
@@ -30,7 +33,6 @@
     --coral-line:#F2D6C9;
     --coral:#BB4A2B;
     --red:#C93A2C;
-    --amber:#B26B15;
     --shadow:0 1px 2px rgba(52,46,32,.045), 0 10px 24px -16px rgba(52,46,32,.30);
     --shadow-lift:0 2px 4px rgba(52,46,32,.06), 0 18px 32px -20px rgba(52,46,32,.32);
   }
@@ -95,10 +97,10 @@
   .stat .n{display:block;font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
   .stat .l{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stat[aria-pressed="true"]{border-color:rgba(45,106,79,.55);box-shadow:0 0 0 1.5px rgba(45,106,79,.35), var(--shadow)}
-  .stat.due{background:var(--coral-bg);border-color:var(--coral-line)}
-  .stat.due .n{color:var(--coral)}
-  .stat.due .l{color:#B96A4E}
-  .stat.due[aria-pressed="true"]{border-color:rgba(187,74,43,.55);box-shadow:0 0 0 1.5px rgba(187,74,43,.28)}
+  #statApplied .n{color:var(--green)}
+  #statWon .n{color:var(--gold)}
+  #statCancelled .n{color:#9A9E96}
+  #statWon[aria-pressed="true"]{border-color:rgba(160,106,18,.45);box-shadow:0 0 0 1.5px rgba(160,106,18,.28), var(--shadow)}
 
   /* ---------- sample note ---------- */
   .sample-note{
@@ -141,32 +143,20 @@
   }
   .addbtn:active{transform:scale(.96)}
 
-  /* ---------- filters ---------- */
+  /* ---------- tabs ---------- */
   .filterrow{display:flex;align-items:center;gap:8px;margin-top:10px}
   .tabs{
     flex:1 1 auto;display:flex;gap:2px;background:var(--cream-2);border-radius:14px;padding:4px;min-width:0;
     border:1px solid rgba(228,221,207,.7);
   }
   .tabs button{
-    flex:1 1 0;min-width:0;height:36px;border-radius:11px;font-size:14px;font-weight:600;
-    color:#7E837B;letter-spacing:-.03em;white-space:nowrap;
+    flex:1 1 0;min-width:0;height:36px;border-radius:11px;font-size:13.5px;font-weight:600;
+    color:#7E837B;letter-spacing:-.04em;white-space:nowrap;padding:0 2px;
     transition:background .15s ease,color .15s ease,box-shadow .15s ease;
   }
   .tabs button[aria-selected="true"]{
     background:#fff;color:var(--green);font-weight:800;
     box-shadow:0 1px 2px rgba(52,46,32,.07), 0 4px 10px -8px rgba(52,46,32,.3);
-  }
-  .sortwrap{position:relative;flex:0 0 auto}
-  .sortwrap select{
-    -webkit-appearance:none;appearance:none;
-    height:44px;padding:0 30px 0 12px;border-radius:13px;border:1px solid var(--line);
-    background:#fff;font-size:13.5px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em;
-    box-shadow:var(--shadow);max-width:118px;
-  }
-  .sortwrap::after{
-    content:"";position:absolute;right:11px;top:50%;width:7px;height:7px;
-    border-right:1.8px solid #8B908A;border-bottom:1.8px solid #8B908A;
-    transform:translateY(-70%) rotate(45deg);pointer-events:none;border-radius:1px;
   }
 
   /* ---------- platform chips ---------- */
@@ -183,12 +173,6 @@
   .listhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 8px;min-height:22px}
   .count{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:-.01em}
   .count b{color:var(--ink-2);font-weight:700}
-  .activefilter{
-    display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 6px 0 9px;border-radius:999px;
-    background:var(--coral-bg);border:1px solid var(--coral-line);color:var(--coral);
-    font-size:11.5px;font-weight:700;
-  }
-  .activefilter button{color:#C2785C;font-size:13px;line-height:1;padding:0 1px}
 
   /* ---------- cards ---------- */
   .list{display:flex;flex-direction:column;gap:9px}
@@ -199,11 +183,14 @@
     cursor:pointer;overflow:hidden;
   }
   .card:active{transform:scale(.988);box-shadow:var(--shadow-lift)}
-  .card.is-urgent::before{
+  .card.is-won{background:linear-gradient(180deg,#FFFDF7,#FFFCF4);border-color:#F1E8D3}
+  .card.is-won::before{
     content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;
-    background:linear-gradient(180deg,#E07A5F,#C93A2C);
+    background:linear-gradient(180deg,#E7C578,#C49A3C);
   }
-  .card.is-done{background:#FCFBF8}
+  .card.is-cancelled{background:#FCFBF8;border-color:#EFECE3}
+  .card.is-cancelled .card-title{color:#8D928B;text-decoration:line-through;text-decoration-color:#C9CCC4}
+  .card.is-cancelled .preview{color:#A3A79F}
   .card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .badge{
     display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;
@@ -216,48 +203,54 @@
   .badge[data-p="포포몬"]{background:#FBF0DC;color:#9C6A12}
   .badge[data-p="디너의여왕"]{background:#F1E9F4;color:#7A4E86}
   .badge[data-p="기타"]{background:#EEF0EF;color:#5D6560}
-  .dday{
+  .tstat{
     display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;
-    font-size:11.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
-    background:#F2F0EA;color:#6E736C;font-variant-numeric:tabular-nums;
+    font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+    background:#F3F1EB;color:#7C8179;
   }
-  .dday.urgent{background:#FCE9E4;color:var(--red)}
-  .dday.soon{background:#FAEFE0;color:var(--amber)}
-  .dday.none{background:transparent;color:#A6AAA3;font-weight:600;padding-left:0}
-  .dday.done{background:#E9F1EC;color:var(--green);font-weight:700}
+  .tstat.applied{background:var(--green-tint);color:#2D6A4F}
+  .tstat.won{background:var(--gold-bg);color:var(--gold)}
+  .done-pill{
+    display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:7px;
+    font-size:11px;font-weight:700;background:#EEF3EF;color:#5D7A68;
+  }
+  .done-pill svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
   .card-title{
     margin:7px 0 0;font-size:16px;font-weight:700;line-height:1.38;letter-spacing:-.03em;color:var(--ink);
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
     word-break:keep-all;
   }
-  .card.is-done .card-title{color:#6C736D}
   .card-meta{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12.5px;color:var(--muted);letter-spacing:-.01em}
   .card-meta svg{width:13px;height:13px;stroke:#A7ABA4;fill:none;stroke-width:1.8;stroke-linecap:round;flex:0 0 auto}
-  .card-meta .late{color:var(--red);font-weight:700}
+  .card-meta .soon{color:#A9761B;font-weight:700}
   .preview{
     margin-top:8px;font-size:13px;line-height:1.5;color:#7B817A;letter-spacing:-.01em;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-    word-break:break-all;
+    word-break:break-all;white-space:pre-line;
   }
-  .preview .k{color:#5F7A69;font-weight:600}
-  .preview .m{color:#8C9089}
-  .card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
-  .kwlist{display:flex;gap:4px;flex-wrap:wrap;min-width:0;overflow:hidden;max-height:22px}
-  .kw{
-    font-size:11px;font-weight:600;color:#7E8A82;background:#F4F2EC;border-radius:6px;
-    padding:2px 6px;white-space:nowrap;letter-spacing:-.02em;
+  .card-actions{display:flex;align-items:center;gap:6px;margin-top:11px}
+  .card-actions .sp{flex:1 1 auto;min-width:0}
+  .mbtn{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    height:33px;padding:0 11px;border-radius:10px;font-size:12.5px;font-weight:700;letter-spacing:-.03em;
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);white-space:nowrap;
+    transition:transform .12s ease, background .12s ease;
   }
-  .togglebtn{
-    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 11px;
-    border-radius:10px;font-size:12.5px;font-weight:700;letter-spacing:-.02em;
-    background:#fff;border:1px solid #DCE7DF;color:var(--green);
-    transition:transform .12s ease,background .12s ease;
+  .mbtn:active{transform:scale(.95)}
+  .mbtn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .mbtn.link{color:var(--green);border-color:#DCE7DF;padding:0 10px}
+  .mbtn.cancel{color:#8A6252;border-color:#EBDFD6;background:#FFFDFC}
+  .mbtn.win{
+    background:linear-gradient(180deg,#34795B,#2D6A4F);border-color:transparent;color:#fff;padding:0 15px;
+    box-shadow:0 6px 14px -10px rgba(45,106,79,.9);
   }
-  .togglebtn:active{transform:scale(.95);background:var(--green-tint)}
-  .togglebtn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-  .togglebtn.on{background:var(--green-tint);border-color:#CFE0D6;color:#2A5F45}
-  .togglebtn.done{background:#F6F5F1;border-color:#E6E3DA;color:#7A807A}
-  .togglebtn.done svg{stroke:#8B908A}
+  .mbtn.win svg{fill:#fff;stroke:#fff}
+  .mbtn.restore{color:var(--green);border-color:#DCE7DF}
+  .mbtn.remove{color:#BE4A32;border-color:#F0D9D3;background:#FFFDFC}
+  .mbtn.check{color:#7E837B}
+  .mbtn.check svg{stroke:#A9ADA6}
+  .mbtn.check.on{background:var(--green-tint);border-color:#CFE0D6;color:#2A5F45}
+  .mbtn.check.on svg{stroke:var(--green)}
 
   /* ---------- empty ---------- */
   .empty{padding:46px 20px;text-align:center;color:var(--muted)}
@@ -300,6 +293,7 @@
   .field{display:block;margin-top:13px}
   .flabel{display:block;font-size:12.5px;font-weight:700;color:#5E665F;margin-bottom:6px;letter-spacing:-.02em}
   .flabel em{color:#C93A2C;font-style:normal;margin-left:1px}
+  .flabel .opt{color:#A6AAA3;font-weight:600;font-size:11.5px;margin-left:4px}
   .field input[type=text],.field input[type=url],.field input[type=date],.field textarea{
     width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;
     padding:11px 12px;font-size:16px;line-height:1.4;letter-spacing:-.01em;
@@ -320,7 +314,7 @@
   .sub-input{margin-top:7px}
   .seg{display:flex;gap:2px;background:var(--cream-2);border-radius:12px;padding:3px;border:1px solid rgba(228,221,207,.7)}
   .seg button{
-    flex:1;height:36px;border-radius:9px;font-size:14px;font-weight:700;color:#7E837B;letter-spacing:-.02em;
+    flex:1;height:36px;border-radius:9px;font-size:14px;font-weight:700;color:#7E837B;letter-spacing:-.03em;
   }
   .seg button[aria-pressed="true"]{background:#fff;color:var(--green);box-shadow:0 1px 2px rgba(52,46,32,.08)}
   .sheet-foot{
@@ -331,7 +325,6 @@
   .sheet-foot .primary{flex:1;background:linear-gradient(180deg,#34795B,#2D6A4F);color:#fff;box-shadow:0 8px 18px -12px rgba(45,106,79,.9)}
   .sheet-foot .primary:active{transform:scale(.99)}
   .sheet-foot .del{flex:0 0 auto;padding:0 16px;background:#fff;border:1px solid #F0D9D3;color:#BE4A32;font-weight:700}
-  .sheet-foot .ghost{flex:1;background:#fff;border:1px solid var(--line);color:var(--ink-2)}
   .savenote{font-size:11.5px;color:var(--muted);text-align:center;padding:8px 18px 2px;letter-spacing:-.01em}
 
   /* settings sheet */
@@ -358,7 +351,7 @@
   }
   .dialog-wrap.open .dialog{transform:scale(1)}
   .dialog h3{margin:0 0 6px;font-size:16.5px;font-weight:800;letter-spacing:-.03em}
-  .dialog p{margin:0;font-size:13px;line-height:1.6;color:#6C726B;letter-spacing:-.01em;white-space:pre-line}
+  .dialog p{margin:0;font-size:13px;line-height:1.6;color:#6C726B;letter-spacing:-.01em;white-space:pre-line;word-break:keep-all}
   .dialog .btns{display:flex;flex-direction:column;gap:7px;margin-top:16px}
   .dialog .btns button{height:44px;border-radius:12px;font-size:14.5px;font-weight:700;background:#F5F3EC;color:var(--ink-2)}
   .dialog .btns button.primary{background:var(--green);color:#fff}
@@ -383,6 +376,9 @@
     .stat .n{font-size:19px}
     .stat .l{font-size:10px}
     .addbtn{padding:0 13px;font-size:14px}
+    .tabs button{font-size:12.5px}
+    .mbtn{padding:0 9px;font-size:12px}
+    .mbtn.win{padding:0 12px}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition-duration:.01ms !important;animation-duration:.01ms !important}
@@ -395,7 +391,7 @@
     <div class="headrow">
       <div class="brand">
         <span class="dot" aria-hidden="true"></span>
-        <h1>체험단 당첨 관리</h1>
+        <h1>체험단 관리</h1>
       </div>
       <div class="head-actions">
         <button class="iconbtn" id="btnExport" aria-label="백업 파일 내보내기" title="백업 내보내기">
@@ -413,17 +409,17 @@
   </header>
 
   <section class="stats" aria-label="요약">
-    <button class="stat" id="statAll" aria-pressed="true">
+    <button class="stat" id="statAll" aria-pressed="false">
       <span class="n" id="countAll">0</span><span class="l">전체</span>
     </button>
-    <button class="stat" id="statOngoing" aria-pressed="false">
-      <span class="n" id="countOngoing">0</span><span class="l">진행중</span>
+    <button class="stat" id="statApplied" aria-pressed="true">
+      <span class="n" id="countApplied">0</span><span class="l">신청중</span>
     </button>
-    <button class="stat" id="statDone" aria-pressed="false">
-      <span class="n" id="countDone">0</span><span class="l">완료</span>
+    <button class="stat" id="statWon" aria-pressed="false">
+      <span class="n" id="countWon">0</span><span class="l">당첨</span>
     </button>
-    <button class="stat due" id="statDue" aria-pressed="false">
-      <span class="n" id="countDue">0</span><span class="l">7일 내 마감</span>
+    <button class="stat" id="statCancelled" aria-pressed="false">
+      <span class="n" id="countCancelled">0</span><span class="l">취소</span>
     </button>
   </section>
 
@@ -436,32 +432,25 @@
   <div class="searchrow">
     <div class="searchbox" id="searchBox">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-      <input id="searchInput" type="search" placeholder="제목·플랫폼·키워드·미션 검색" enterkeyhint="search" autocomplete="off" aria-label="검색">
+      <input id="searchInput" type="search" placeholder="제목·플랫폼·메모 검색" enterkeyhint="search" autocomplete="off" aria-label="검색">
       <button class="clr" id="btnClearSearch" type="button" aria-label="검색어 지우기">✕</button>
     </div>
     <button class="addbtn" id="btnAdd" type="button">+ 추가</button>
   </div>
 
   <div class="filterrow">
-    <div class="tabs" role="tablist" aria-label="상태 필터">
-      <button role="tab" data-status="all" aria-selected="true">전체</button>
-      <button role="tab" data-status="ongoing" aria-selected="false">진행중</button>
-      <button role="tab" data-status="done" aria-selected="false">완료</button>
-    </div>
-    <div class="sortwrap">
-      <select id="sortSelect" aria-label="정렬">
-        <option value="deadline">마감일순</option>
-        <option value="dday">D-day순</option>
-        <option value="recent">최근등록순</option>
-      </select>
+    <div class="tabs" role="tablist" aria-label="목록 전환">
+      <button role="tab" data-tab="applied" aria-selected="true">신청한 곳</button>
+      <button role="tab" data-tab="won" aria-selected="false">당첨된 곳</button>
+      <button role="tab" data-tab="cancelled" aria-selected="false">취소함</button>
+      <button role="tab" data-tab="all" aria-selected="false">전체</button>
     </div>
   </div>
 
   <div class="chips" id="platformChips" role="group" aria-label="플랫폼 필터"></div>
 
   <div class="listhead">
-    <span class="count" id="listCount">전체 0건</span>
-    <span class="activefilter" id="dueFilterChip" hidden>7일 내 마감<button type="button" id="btnClearDue" aria-label="7일 내 마감 필터 해제">✕</button></span>
+    <span class="count" id="listCount">신청한 곳 0건</span>
   </div>
 
   <div class="list" id="list"></div>
@@ -492,29 +481,30 @@
       <div class="field">
         <span class="flabel">상태</span>
         <div class="seg" id="statusSeg">
-          <button type="button" data-v="ongoing" aria-pressed="true">진행중</button>
-          <button type="button" data-v="done" aria-pressed="false">완료</button>
+          <button type="button" data-v="applied" aria-pressed="true">신청한 곳</button>
+          <button type="button" data-v="won" aria-pressed="false">당첨된 곳</button>
+          <button type="button" data-v="cancelled" aria-pressed="false">취소함</button>
         </div>
       </div>
       <label class="field">
-        <span class="flabel">마감일</span>
-        <input id="fDeadline" type="date">
+        <span class="flabel">신청일</span>
+        <input id="fAppliedAt" type="date">
       </label>
       <label class="field">
-        <span class="flabel">제공내역</span>
-        <textarea id="fBenefits" rows="2" maxlength="200" placeholder="예) 제품 1개, 배송비 무료"></textarea>
+        <span class="flabel">발표일 <span class="opt">선택</span></span>
+        <input id="fAnnounceAt" type="date">
+      </label>
+      <label class="field" id="wonAtField" hidden>
+        <span class="flabel">당첨일</span>
+        <input id="fWonAt" type="date">
       </label>
       <label class="field">
-        <span class="flabel">필수 키워드</span>
-        <input id="fKeywords" type="text" maxlength="200" placeholder="예) 리뷰노트, 세탁세제 (쉼표로 구분)">
-      </label>
-      <label class="field">
-        <span class="flabel">미션 / 메모</span>
-        <textarea id="fMission" rows="3" maxlength="500" placeholder="예) 사진 5장, 후기 500자, 3일 내 업로드"></textarea>
-      </label>
-      <label class="field">
-        <span class="flabel">공고 링크</span>
+        <span class="flabel">공고 링크 <span class="opt">선택</span></span>
         <input id="fLink" type="url" inputmode="url" maxlength="500" placeholder="https://">
+      </label>
+      <label class="field">
+        <span class="flabel">메모 <span class="opt">선택</span></span>
+        <textarea id="fMemo" rows="3" maxlength="500" placeholder="예) 사진 5장, 후기 500자, 3일 내 업로드"></textarea>
       </label>
     </form>
     <div class="sheet-foot">
@@ -581,29 +571,32 @@
 (function(){
   "use strict";
 
-  var STORE_KEY = "pickle_exp_manager_v1";
+  var STORE_KEY = "pickle_exp_manager_v2";
+  var LEGACY_KEY = "pickle_exp_manager_v1";
   var PLATFORMS = ["리뷰노트","미블","무신사","강남맛집","포포몬","디너의여왕","기타"];
+  var STATUSES = ["applied","won","cancelled"];
   var WEEK = ["일","월","화","수","목","금","토"];
+  var TAB_LABEL = { applied:"신청한 곳", won:"당첨된 곳", cancelled:"취소함", all:"전체" };
+  var STAT_LABEL = { applied:"신청중", won:"당첨", cancelled:"취소", all:"전체" };
 
   /* ---------------- state ---------------- */
   var state = {
     items: [],
-    status: "all",      // all | ongoing | done
+    tab: "applied",     // applied | won | cancelled | all
     platform: "all",
     q: "",
-    sort: "deadline",
-    dueOnly: false,
     sample: false,
     sampleNoteHidden: false
   };
   var editingId = null;
   var formPlatform = "리뷰노트";
-  var formStatus = "ongoing";
+  var formStatus = "applied";
 
   /* ---------------- utils ---------------- */
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function todayDate(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
   function isoOf(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function todayISO(){ return isoOf(todayDate()); }
   function parseISO(s){
     if(!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
     var p = s.split("-").map(Number);
@@ -612,34 +605,32 @@
     d.setHours(0,0,0,0);
     return d;
   }
-  function diffDays(iso){
+  function fmtShort(iso){
     var d = parseISO(iso);
-    if(!d) return null;
-    return Math.round((d - todayDate()) / 86400000);
+    if(!d) return "";
+    return (d.getMonth()+1) + "." + pad(d.getDate()) + " (" + WEEK[d.getDay()] + ")";
   }
-  function fmtDate(iso){
-    var d = parseISO(iso);
-    if(!d) return "마감일 없음";
-    return d.getFullYear() + "." + pad(d.getMonth()+1) + "." + pad(d.getDate()) + " (" + WEEK[d.getDay()] + ")";
+  function isoFromTs(ts){
+    if(typeof ts !== "number" || !isFinite(ts)) return "";
+    var d = new Date(ts); d.setHours(0,0,0,0);
+    return isoOf(d);
   }
   function uid(){
     return "e" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
   }
   function $(id){ return document.getElementById(id); }
-  function esc(s){ return String(s == null ? "" : s); }
 
   function toast(msg){
     var t = $("toast");
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toast._tm);
-    toast._tm = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+    toast._tm = setTimeout(function(){ t.classList.remove("show"); }, 2100);
   }
 
   /* ---------------- dialog ---------------- */
   var dialogResolve = null;
   function ask(opts){
-    // opts: {title, message, buttons:[{label, value, style}]}
     $("dialogTitle").textContent = opts.title || "확인";
     $("dialogMsg").textContent = opts.message || "";
     var box = $("dialogBtns");
@@ -671,31 +662,47 @@
 
   /* ---------------- storage ---------------- */
   function load(){
-    var raw;
+    var raw = null;
     try { raw = localStorage.getItem(STORE_KEY); } catch(e){ raw = null; }
-    if(!raw){
-      seed(true);
+    if(raw){
+      try {
+        var data = JSON.parse(raw);
+        var list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+        if(!list) throw new Error("bad shape");
+        state.items = list.map(normalize).filter(Boolean);
+        state.sample = !!(data && data.sample);
+        state.sampleNoteHidden = !!(data && data.sampleNoteHidden);
+      } catch(e){
+        try { localStorage.setItem(STORE_KEY + "_broken_" + Date.now(), raw); } catch(err){}
+        state.items = [];
+        state.sample = false;
+        toast("저장된 기록을 읽지 못해 빈 목록으로 시작했어요");
+      }
       return;
     }
-    try {
-      var data = JSON.parse(raw);
-      var list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
-      if(!list) throw new Error("bad shape");
-      state.items = list.map(normalize).filter(Boolean);
-      state.sample = !!(data && data.sample);
-      state.sampleNoteHidden = !!(data && data.sampleNoteHidden);
-    } catch(e){
-      // corrupted storage: keep a copy so nothing is silently destroyed
-      try { localStorage.setItem(STORE_KEY + "_broken_" + Date.now(), raw); } catch(err){}
-      state.items = [];
-      state.sample = false;
-      toast("저장된 기록을 읽지 못해 빈 목록으로 시작했어요");
-    }
+    var legacy = null;
+    try { legacy = localStorage.getItem(LEGACY_KEY); } catch(e){ legacy = null; }
+    if(legacy && migrateLegacy(legacy)) return;
+    seed();
+  }
+  function migrateLegacy(raw){
+    var data;
+    try { data = JSON.parse(raw); } catch(e){ return false; }
+    var list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+    if(!list) return false;
+    var items = list.map(migrateV1).filter(Boolean);
+    if(!items.length) return false;
+    state.items = items;
+    state.sample = !!(data && data.sample);
+    state.sampleNoteHidden = !!(data && data.sampleNoteHidden);
+    save();
+    setTimeout(function(){ toast("이전 기록 " + items.length + "건을 새 화면으로 옮겼어요"); }, 400);
+    return true;
   }
   function save(){
     var payload = {
       app: "pickle-exp-manager",
-      version: 1,
+      version: 2,
       savedAt: new Date().toISOString(),
       sample: state.sample,
       sampleNoteHidden: state.sampleNoteHidden,
@@ -714,22 +721,47 @@
     var platform = PLATFORMS.indexOf(it.platform) >= 0 ? it.platform : "기타";
     var platformCustom = typeof it.platformCustom === "string" ? it.platformCustom.trim() : "";
     if(it.platform && PLATFORMS.indexOf(it.platform) < 0 && !platformCustom) platformCustom = String(it.platform).slice(0,20);
+    var status = STATUSES.indexOf(it.status) >= 0 ? it.status : "applied";
     return {
       id: typeof it.id === "string" && it.id ? it.id : uid(),
       sample: it.sample === true,
       title: title.slice(0,90),
       platform: platform,
       platformCustom: platform === "기타" ? platformCustom.slice(0,20) : "",
-      status: it.status === "done" ? "done" : "ongoing",
-      deadline: parseISO(it.deadline) ? it.deadline : "",
-      benefits: typeof it.benefits === "string" ? it.benefits.slice(0,200) : "",
-      keywords: typeof it.keywords === "string" ? it.keywords.slice(0,200) : "",
-      mission: typeof it.mission === "string" ? it.mission.slice(0,500) : "",
+      status: status,
+      appliedAt: parseISO(it.appliedAt) ? it.appliedAt : "",
+      announceAt: parseISO(it.announceAt) ? it.announceAt : "",
+      wonAt: parseISO(it.wonAt) ? it.wonAt : "",
+      reviewDone: it.reviewDone === true,
+      memo: typeof it.memo === "string" ? it.memo.slice(0,500) : "",
       link: typeof it.link === "string" ? it.link.slice(0,500) : "",
       createdAt: typeof it.createdAt === "number" ? it.createdAt : Date.now(),
-      updatedAt: typeof it.updatedAt === "number" ? it.updatedAt : Date.now(),
-      completedAt: typeof it.completedAt === "number" ? it.completedAt : null
+      updatedAt: typeof it.updatedAt === "number" ? it.updatedAt : Date.now()
     };
+  }
+  /* v1 items (마감일 관리) -> v2 (신청/당첨) */
+  function migrateV1(it){
+    if(!it || typeof it !== "object") return null;
+    var done = it.status === "done";
+    var memoParts = [];
+    if(typeof it.mission === "string" && it.mission.trim()) memoParts.push(it.mission.trim());
+    if(typeof it.benefits === "string" && it.benefits.trim()) memoParts.push("제공: " + it.benefits.trim());
+    return normalize({
+      id: it.id,
+      sample: it.sample,
+      title: it.title,
+      platform: it.platform,
+      platformCustom: it.platformCustom,
+      status: done ? "won" : "applied",
+      appliedAt: isoFromTs(it.createdAt),
+      announceAt: done ? "" : (it.deadline || ""),
+      wonAt: done ? isoFromTs(it.completedAt || it.updatedAt) : "",
+      reviewDone: done,
+      memo: memoParts.join("\n"),
+      link: it.link,
+      createdAt: it.createdAt,
+      updatedAt: it.updatedAt
+    });
   }
 
   /* ---------------- seed ---------------- */
@@ -738,33 +770,27 @@
     function day(off){ return isoOf(new Date(base + off * 86400000)); }
     var now = Date.now();
     var samples = [
-      { title:"유아 세탁세제 1L 후기", platform:"리뷰노트", status:"ongoing", deadline:day(2),
-        benefits:"세탁세제 1L + 섬유유연제 500ml", keywords:"리뷰노트, 세탁세제, 아기빨래",
-        mission:"제품 사진 5장 이상 · 사용 후기 500자 · 블로그와 인스타에 업로드", link:"" },
-      { title:"미니 무선 청소기 체험", platform:"미블", status:"ongoing", deadline:day(0),
-        benefits:"미니 무선 청소기 1대", keywords:"미블, 무선청소기, 원룸청소",
-        mission:"개봉샷 1장 + 사용 영상 15초 · 3일 내 업로드", link:"" },
-      { title:"가을 아우터 코디 3종", platform:"무신사", status:"ongoing", deadline:day(6),
-        benefits:"아우터 1벌 (컬러 랜덤)", keywords:"무신사, 아우터, 데일리룩",
-        mission:"착용컷 3장 · 사이즈 후기 포함 · 리뷰 400자", link:"" },
-      { title:"동네 신상 베이커리 방문 후기", platform:"강남맛집", status:"ongoing", deadline:day(-1),
-        benefits:"베이커리 2만원 상당", keywords:"강남맛집, 베이커리, 방문후기",
-        mission:"매장 외관·메뉴 사진 · 방문 후기 700자 · 영수증 인증", link:"" },
-      { title:"키즈 카페 2인 이용권", platform:"포포몬", status:"ongoing", deadline:day(9),
-        benefits:"키즈카페 2인 2시간 이용권", keywords:"포포몬, 키즈카페, 인천",
-        mission:"아이와 방문 후기 · 사진 8장", link:"" },
-      { title:"주방 실리콘 조리도구 6종", platform:"리뷰노트", status:"ongoing", deadline:day(4),
-        benefits:"조리도구 6종 세트", keywords:"리뷰노트, 주방용품, 조리도구",
-        mission:"요리 과정 사진 3장 · 후기 400자", link:"" },
-      { title:"반려견 수제 간식 세트", platform:"디너의여왕", status:"ongoing", deadline:"",
-        benefits:"수제 간식 3종", keywords:"디너의여왕, 반려견, 수제간식",
-        mission:"급여 모습 사진 · 기호도 후기", link:"" },
-      { title:"니트 가디건 2종 착용 후기", platform:"무신사", status:"done", deadline:day(-4),
-        benefits:"가디건 2종", keywords:"무신사, 가디건, 니트",
-        mission:"착용컷 3장 · 후기 400자", link:"", completedAt: now - 3*86400000 },
-      { title:"브런치 카페 2인 식사", platform:"기타", platformCustom:"레뷰", status:"done", deadline:day(-8),
-        benefits:"브런치 2인 식사권", keywords:"레뷰, 브런치, 카페",
-        mission:"메뉴 사진 · 방문 후기 600자", link:"", completedAt: now - 6*86400000 }
+      { title:"유아 세탁세제 1L 후기", platform:"리뷰노트", status:"applied",
+        appliedAt:day(-2), announceAt:day(3), link:"https://reviewnote.co.kr",
+        memo:"제품 사진 5장 이상 · 사용 후기 500자 · 블로그와 인스타에 업로드" },
+      { title:"미니 무선 청소기 체험", platform:"미블", status:"applied",
+        appliedAt:day(-1), announceAt:day(4),
+        memo:"개봉샷 1장 + 사용 영상 15초 · 3일 내 업로드" },
+      { title:"가을 아우터 코디 3종", platform:"무신사", status:"applied",
+        appliedAt:day(-4), announceAt:"",
+        memo:"착용컷 3장 · 사이즈 후기 포함 · 리뷰 400자" },
+      { title:"키즈 카페 2인 이용권", platform:"포포몬", status:"applied",
+        appliedAt:day(-5), announceAt:day(1),
+        memo:"아이와 방문 후기 · 사진 8장" },
+      { title:"동네 신상 베이커리 방문 후기", platform:"강남맛집", status:"won",
+        appliedAt:day(-12), announceAt:day(-9), wonAt:day(-9),
+        memo:"방문 후기 700자 · 영수증 인증 · 이번 주 안에 업로드" },
+      { title:"반려견 수제 간식 세트", platform:"디너의여왕", status:"won",
+        appliedAt:day(-20), announceAt:day(-17), wonAt:day(-16), reviewDone:true,
+        memo:"급여 모습 사진 · 기호도 후기" },
+      { title:"주방 실리콘 조리도구 6종", platform:"리뷰노트", status:"cancelled",
+        appliedAt:day(-6), announceAt:day(2),
+        memo:"일정이 안 맞아 취소" }
     ];
     return samples.map(function(s, i){
       s.id = "sample" + (i+1);
@@ -801,46 +827,36 @@
     if(it.platform === "기타" && it.platformCustom) return it.platformCustom;
     return it.platform;
   }
-  function isUrgent(it){
-    if(it.status === "done") return false;
-    var d = diffDays(it.deadline);
-    return d !== null && d <= 3;
-  }
-  function within7(it){
-    if(it.status !== "ongoing") return false;
-    var d = diffDays(it.deadline);
-    return d !== null && d >= 0 && d <= 7;
-  }
-  function ddayInfo(it){
-    if(it.status === "done") return { text:"완료", cls:"done" };
-    var d = diffDays(it.deadline);
-    if(d === null) return { text:"마감일 없음", cls:"none" };
-    if(d < 0) return { text:"마감지남", cls:"urgent", late:true };
-    if(d === 0) return { text:"D-DAY", cls:"urgent" };
-    if(d <= 3) return { text:"D-" + d, cls:"urgent" };
-    if(d <= 7) return { text:"D-" + d, cls:"soon" };
-    return { text:"D-" + d, cls:"normal" };
-  }
   function matchesQuery(it, q){
     if(!q) return true;
-    var hay = [it.title, platformLabel(it), it.keywords, it.mission, it.benefits].join(" ").toLowerCase();
+    var hay = [it.title, platformLabel(it), it.platform, it.memo].join(" ").toLowerCase();
     return hay.indexOf(q.toLowerCase()) >= 0;
   }
+  function cmpDateDesc(a, b){
+    var A = a || "", B = b || "";
+    if(A === B) return 0;
+    if(!A) return 1;
+    if(!B) return -1;
+    return A < B ? 1 : -1;
+  }
+  var STATUS_ORDER = { applied:0, won:1, cancelled:2 };
   function compare(a, b){
-    if(state.sort === "recent") return (b.createdAt || 0) - (a.createdAt || 0);
-    if(a.status !== b.status) return a.status === "ongoing" ? -1 : 1;
-    var da = diffDays(a.deadline), db = diffDays(b.deadline);
-    if(da === null && db === null) return (b.createdAt||0) - (a.createdAt||0);
-    if(da === null) return 1;
-    if(db === null) return -1;
-    if(da !== db) return da - db;
-    return (a.title < b.title) ? -1 : 1;
+    if(state.tab === "all" && STATUS_ORDER[a.status] !== STATUS_ORDER[b.status]){
+      return STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
+    }
+    if(a.status === "cancelled" || b.status === "cancelled"){
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    }
+    var da = a.status === "won" ? a.wonAt : a.appliedAt;
+    var db = b.status === "won" ? b.wonAt : b.appliedAt;
+    var byDate = cmpDateDesc(da, db);
+    if(byDate) return byDate;
+    return (b.createdAt || 0) - (a.createdAt || 0);
   }
   function filtered(){
     return state.items.filter(function(it){
-      if(state.status !== "all" && it.status !== state.status) return false;
+      if(state.tab !== "all" && it.status !== state.tab) return false;
       if(state.platform !== "all" && platformLabel(it) !== state.platform) return false;
-      if(state.dueOnly && !within7(it)) return false;
       if(!matchesQuery(it, state.q.trim())) return false;
       return true;
     }).sort(compare);
@@ -852,37 +868,35 @@
     $("todayText").textContent = today.getFullYear() + "년 " + (today.getMonth()+1) + "월 " + today.getDate() + "일 " + WEEK[today.getDay()] + "요일";
 
     var total = state.items.length;
-    var ongoing = state.items.filter(function(i){ return i.status === "ongoing"; }).length;
-    var done = total - ongoing;
-    var due = state.items.filter(within7).length;
+    var applied = 0, won = 0, cancelled = 0;
+    state.items.forEach(function(i){
+      if(i.status === "applied") applied++;
+      else if(i.status === "won") won++;
+      else cancelled++;
+    });
     $("countAll").textContent = total;
-    $("countOngoing").textContent = ongoing;
-    $("countDone").textContent = done;
-    $("countDue").textContent = due;
+    $("countApplied").textContent = applied;
+    $("countWon").textContent = won;
+    $("countCancelled").textContent = cancelled;
     state.sample = state.items.some(function(i){ return i.sample; });
 
-    // stat pressed states
-    $("statAll").setAttribute("aria-pressed", String(state.status === "all" && !state.dueOnly && state.platform === "all"));
-    $("statOngoing").setAttribute("aria-pressed", String(state.status === "ongoing" && !state.dueOnly));
-    $("statDone").setAttribute("aria-pressed", String(state.status === "done" && !state.dueOnly));
-    $("statDue").setAttribute("aria-pressed", String(state.dueOnly));
+    // summary cards mirror the tabs
+    $("statAll").setAttribute("aria-pressed", String(state.tab === "all"));
+    $("statApplied").setAttribute("aria-pressed", String(state.tab === "applied"));
+    $("statWon").setAttribute("aria-pressed", String(state.tab === "won"));
+    $("statCancelled").setAttribute("aria-pressed", String(state.tab === "cancelled"));
 
-    // tabs
     Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
-      b.setAttribute("aria-selected", String(b.getAttribute("data-status") === state.status));
+      b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === state.tab));
     });
-    $("sortSelect").value = state.sort;
 
-    // sample note
     var showNote = state.sample && !state.sampleNoteHidden && total > 0;
     $("sampleNote").hidden = !showNote;
-
-    // search box clear button
     $("searchBox").classList.toggle("hasq", !!state.q);
 
     // platform chips
     var chips = $("platformChips");
-    var wanted = ["all"].concat(PLATFORMS.map(platformLabelOf));
+    var wanted = ["all"].concat(PLATFORMS);
     var have = Array.prototype.map.call(chips.children, function(c){ return c.getAttribute("data-p"); }).join("|");
     if(have !== wanted.join("|")){
       chips.textContent = "";
@@ -891,7 +905,7 @@
         b.type = "button";
         b.className = "chip";
         b.setAttribute("data-p", p);
-        b.textContent = p === "all" ? "전체" : shortPlatform(p);
+        b.textContent = p === "all" ? "전체" : p;
         b.setAttribute("aria-pressed", String(state.platform === p));
         b.addEventListener("click", function(){
           state.platform = (state.platform === p && p !== "all") ? "all" : p;
@@ -904,25 +918,14 @@
       c.setAttribute("aria-pressed", String(c.getAttribute("data-p") === state.platform));
     });
 
-    // list + count
     var rows = filtered();
-    $("dueFilterChip").hidden = !state.dueOnly;
-    var countText;
-    if(rows.length === total && !state.q && state.platform === "all" && !state.dueOnly){
-      countText = "전체 " + total + "건";
-    } else {
-      countText = rows.length + "건 / 전체 " + total + "건";
-    }
-    $("listCount").innerHTML = "";
-    var cEl = document.createElement("span");
-    cEl.textContent = countText;
-    $("listCount").appendChild(cEl);
+    var filtering = !!state.q.trim() || state.platform !== "all";
+    $("listCount").textContent = filtering
+      ? rows.length + "건 / 전체 " + total + "건"
+      : TAB_LABEL[state.tab] + " " + rows.length + "건";
 
     renderList(rows);
   }
-
-  function platformLabelOf(it){ return it; } // chips list uses platform names
-  function shortPlatform(p){ return p; }
 
   function renderList(rows){
     var list = $("list");
@@ -937,27 +940,41 @@
   }
 
   function emptyState(){
-    var hasAny = state.items.length > 0;
+    var filtering = !!state.q.trim() || state.platform !== "all";
     var box = document.createElement("div");
     box.className = "empty";
     box.innerHTML = '<div class="ico"><svg viewBox="0 0 24 24"><path d="M8 3h8l3 3v15H5V3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>';
     var p = document.createElement("p");
-    p.textContent = hasAny ? "조건에 맞는 체험단이 없어요" : "아직 기록한 체험단이 없어요";
-    box.appendChild(p);
     var sub = document.createElement("p");
     sub.className = "sub";
-    sub.textContent = hasAny ? "검색어나 필터를 바꿔 보세요" : "당첨된 체험단을 추가하고 마감일을 관리해 보세요";
+    if(filtering){
+      p.textContent = "조건에 맞는 체험단이 없어요";
+      sub.textContent = "검색어나 플랫폼 필터를 바꿔 보세요";
+    } else if(state.tab === "applied"){
+      p.textContent = "아직 신청한 체험단이 없어요";
+      sub.textContent = "신청한 곳을 추가하고, 당첨되면 원터치로 옮겨요";
+    } else if(state.tab === "won"){
+      p.textContent = "아직 당첨된 체험단이 없어요";
+      sub.textContent = "신청한 곳에서 ‘당첨!’을 누르면 여기로 옮겨져요";
+    } else if(state.tab === "cancelled"){
+      p.textContent = "취소한 체험단이 없어요";
+      sub.textContent = "신청을 취소하면 이곳에서 복구하거나 지울 수 있어요";
+    } else {
+      p.textContent = "아직 기록한 체험단이 없어요";
+      sub.textContent = "‘+ 추가’로 신청한 곳부터 적어 보세요";
+    }
+    box.appendChild(p);
     box.appendChild(sub);
-    if(hasAny){
+    if(filtering){
       var clear = document.createElement("button");
       clear.className = "btn"; clear.type = "button"; clear.textContent = "필터 초기화";
       clear.addEventListener("click", function(){
-        state.status = "all"; state.platform = "all"; state.q = ""; state.dueOnly = false;
+        state.platform = "all"; state.q = "";
         $("searchInput").value = "";
         render();
       });
       box.appendChild(clear);
-    } else {
+    } else if(state.items.length === 0){
       var add = document.createElement("button");
       add.className = "btn"; add.type = "button"; add.textContent = "+ 첫 체험단 추가";
       add.addEventListener("click", function(){ openSheet(null); });
@@ -966,9 +983,23 @@
     return box;
   }
 
+  function metaLine(it){
+    var parts = [];
+    if(it.appliedAt) parts.push("신청 " + fmtShort(it.appliedAt));
+    if(it.status === "won"){
+      parts.push("당첨 " + (it.wonAt ? fmtShort(it.wonAt) : "날짜 미정"));
+    } else if(it.status === "cancelled"){
+      parts.push("취소함");
+    } else if(it.announceAt){
+      parts.push("발표 " + fmtShort(it.announceAt));
+    }
+    return parts.join(" · ");
+  }
+
   function cardEl(it){
     var el = document.createElement("article");
-    el.className = "card" + (isUrgent(it) ? " is-urgent" : "") + (it.status === "done" ? " is-done" : "");
+    el.className = "card is-" + it.status;
+    el.setAttribute("data-id", it.id);
     el.tabIndex = 0;
     el.setAttribute("role", "button");
     el.setAttribute("aria-label", it.title + " 상세 열기");
@@ -981,11 +1012,19 @@
     pb.setAttribute("data-p", PLATFORMS.indexOf(pl) >= 0 ? pl : "기타");
     pb.textContent = pl;
     top.appendChild(pb);
-    var dd = ddayInfo(it);
-    var db = document.createElement("span");
-    db.className = "dday " + dd.cls;
-    db.textContent = dd.text;
-    top.appendChild(db);
+
+    if(state.tab === "all"){
+      var st = document.createElement("span");
+      st.className = "tstat " + it.status;
+      st.textContent = STAT_LABEL[it.status];
+      top.appendChild(st);
+    }
+    if(it.status === "won" && it.reviewDone){
+      var dp = document.createElement("span");
+      dp.className = "done-pill";
+      dp.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>후기 완료</span>';
+      top.appendChild(dp);
+    }
     el.appendChild(top);
 
     var h = document.createElement("h3");
@@ -997,57 +1036,78 @@
     meta.className = "card-meta";
     meta.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/></svg>';
     var mt = document.createElement("span");
-    if(it.deadline){
-      mt.textContent = fmtDate(it.deadline) + " 마감";
-      if(it.status === "ongoing" && diffDays(it.deadline) < 0) mt.className = "late";
-    } else {
-      mt.textContent = "마감일 미정";
-    }
+    mt.textContent = metaLine(it);
     meta.appendChild(mt);
     el.appendChild(meta);
 
-    // keyword chips
-    var kws = parseKeywords(it.keywords);
-    if(kws.length){
-      var kwWrap = document.createElement("div");
-      kwWrap.className = "kwlist";
-      kws.slice(0,4).forEach(function(k){
-        var s = document.createElement("span");
-        s.className = "kw";
-        s.textContent = "#" + k.replace(/^#/, "");
-        kwWrap.appendChild(s);
-      });
-      el.appendChild(kwWrap);
-    }
-
-    // mission / benefits preview
-    var prevText = it.mission || it.benefits || "";
-    if(prevText){
+    if(it.memo){
       var pv = document.createElement("p");
       pv.className = "preview";
-      pv.textContent = (it.mission ? "" : "제공 ") + prevText;
+      pv.textContent = it.memo;
       el.appendChild(pv);
     }
 
-    var bottom = document.createElement("div");
-    bottom.className = "card-bottom";
-    var spacer = document.createElement("span");
-    spacer.style.flex = "1";
-    bottom.appendChild(spacer);
+    var actions = document.createElement("div");
+    actions.className = "card-actions";
 
-    var tg = document.createElement("button");
-    tg.type = "button";
-    tg.className = "togglebtn " + (it.status === "done" ? "done" : "on");
-    tg.setAttribute("aria-label", it.status === "done" ? "진행중으로 되돌리기" : "완료로 표시");
-    tg.innerHTML = it.status === "done"
-      ? '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>진행중으로</span>'
-      : '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>완료 처리</span>';
-    tg.addEventListener("click", function(ev){
-      ev.stopPropagation();
-      toggleStatus(it.id);
-    });
-    bottom.appendChild(tg);
-    el.appendChild(bottom);
+    if(it.link){
+      var lk = document.createElement("button");
+      lk.type = "button";
+      lk.className = "mbtn link";
+      lk.innerHTML = '<span>공고 열기</span><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14v5.5A1.5 1.5 0 0 1 16.5 21h-12A1.5 1.5 0 0 1 3 19.5v-12A1.5 1.5 0 0 1 4.5 6H10"/></svg>';
+      lk.setAttribute("aria-label", it.title + " 공고 열기");
+      lk.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        window.open(it.link, "_blank", "noopener");
+      });
+      actions.appendChild(lk);
+    }
+    if(it.link || it.status === "applied"){
+      var sp = document.createElement("span");
+      sp.className = "sp";
+      actions.appendChild(sp);
+    }
+
+    if(it.status === "applied"){
+      var cx = document.createElement("button");
+      cx.type = "button";
+      cx.className = "mbtn cancel";
+      cx.textContent = "신청 취소";
+      cx.addEventListener("click", function(ev){ ev.stopPropagation(); cancelApplied(it.id); });
+      actions.appendChild(cx);
+
+      var wn = document.createElement("button");
+      wn.type = "button";
+      wn.className = "mbtn win";
+      wn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l2.3 5.1 5.5.6-4.1 3.7 1.1 5.5L12 15.2 7.2 17.9l1.1-5.5L4.2 8.7l5.5-.6z"/></svg><span>당첨!</span>';
+      wn.setAttribute("aria-label", it.title + " 당첨으로 표시");
+      wn.addEventListener("click", function(ev){ ev.stopPropagation(); markWon(it.id); });
+      actions.appendChild(wn);
+    } else if(it.status === "won"){
+      var ck = document.createElement("button");
+      ck.type = "button";
+      ck.className = "mbtn check" + (it.reviewDone ? " on" : "");
+      ck.setAttribute("aria-pressed", String(it.reviewDone));
+      ck.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>후기 완료</span>';
+      ck.setAttribute("aria-label", it.reviewDone ? "후기 완료 해제" : "후기 작성 완료로 표시");
+      ck.addEventListener("click", function(ev){ ev.stopPropagation(); toggleReview(it.id); });
+      actions.appendChild(ck);
+    } else {
+      var rs = document.createElement("button");
+      rs.type = "button";
+      rs.className = "mbtn restore";
+      rs.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>복구</span>';
+      rs.addEventListener("click", function(ev){ ev.stopPropagation(); restoreItem(it.id); });
+      actions.appendChild(rs);
+
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "mbtn remove";
+      rm.textContent = "삭제";
+      rm.addEventListener("click", function(ev){ ev.stopPropagation(); deleteItem(it.id); });
+      actions.appendChild(rm);
+    }
+    el.appendChild(actions);
 
     function open(){ openSheet(it.id); }
     el.addEventListener("click", open);
@@ -1057,23 +1117,74 @@
     return el;
   }
 
-  function parseKeywords(s){
-    if(!s) return [];
-    return s.split(/[,，、\/\n]+/).map(function(x){ return x.trim(); }).filter(Boolean);
-  }
-
   /* ---------------- actions ---------------- */
-  function toggleStatus(id){
-    var it = state.items.filter(function(x){ return x.id === id; })[0];
-    if(!it) return;
-    var next = it.status === "done" ? "ongoing" : "done";
-    it.status = next;
-    it.updatedAt = Date.now();
-    it.completedAt = next === "done" ? Date.now() : null;
-    save();
-    render();
-    toast(next === "done" ? "완료로 표시했어요" : "진행중으로 되돌렸어요");
+  function findItem(id){
+    return state.items.filter(function(x){ return x.id === id; })[0] || null;
   }
+  function cancelApplied(id){
+    var it = findItem(id); if(!it) return;
+    ask({
+      title: "신청을 취소할까요?",
+      message: "“" + shortTitle(it.title) + "”을 ‘취소함’으로 옮깁니다.\n실제 사이트의 신청은 자동으로 취소되지 않으니, 공고에서 직접 취소해 주세요.",
+      buttons: [
+        { label: it.link ? "취소하고 공고 열기" : "취소 처리", value: "ok", style: "danger" },
+        { label: "그만두기", value: "cancel", style: "plain" }
+      ]
+    }).then(function(v){
+      if(v !== "ok") return;
+      it.status = "cancelled";
+      it.updatedAt = Date.now();
+      save(); render();
+      if(it.link){
+        window.open(it.link, "_blank", "noopener");
+        toast("취소함으로 옮겼어요 · 공고에서 신청을 취소해 주세요");
+      } else {
+        toast("취소함으로 옮겼어요 · 공고가 있으면 링크를 넣어 두세요");
+      }
+    });
+  }
+  function markWon(id){
+    var it = findItem(id); if(!it) return;
+    it.status = "won";
+    if(!it.wonAt) it.wonAt = todayISO();
+    it.reviewDone = false;
+    it.updatedAt = Date.now();
+    save(); render();
+    toast("🎉 당첨 축하해요! ‘당첨된 곳’으로 옮겼어요");
+  }
+  function toggleReview(id){
+    var it = findItem(id); if(!it) return;
+    it.reviewDone = !it.reviewDone;
+    it.updatedAt = Date.now();
+    save(); render();
+    toast(it.reviewDone ? "후기 작성 완료로 표시했어요" : "후기 완료를 풀었어요");
+  }
+  function restoreItem(id){
+    var it = findItem(id); if(!it) return;
+    it.status = "applied";
+    it.updatedAt = Date.now();
+    save(); render();
+    toast("‘신청한 곳’으로 되돌렸어요");
+  }
+  function deleteItem(id){
+    var it = findItem(id); if(!it) return;
+    ask({
+      title: "완전히 삭제할까요?",
+      message: "“" + shortTitle(it.title) + "”\n기록이 바로 사라지고 되돌릴 수 없어요.",
+      buttons: [
+        { label: "삭제", value: "del", style: "danger" },
+        { label: "취소", value: "cancel", style: "plain" }
+      ]
+    }).then(function(v){
+      if(v !== "del") return;
+      state.items = state.items.filter(function(x){ return x.id !== id; });
+      save();
+      if(editingId === id) closeSheet();
+      render();
+      toast("삭제했어요");
+    });
+  }
+  function shortTitle(t){ return t.length > 26 ? t.slice(0,26) + "…" : t; }
 
   /* ---------------- sheet ---------------- */
   function buildPlatformPick(){
@@ -1102,11 +1213,14 @@
     Array.prototype.forEach.call($("statusSeg").children, function(b){
       b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === s));
     });
+    $("wonAtField").hidden = (s !== "won");
+    if(s === "won" && !$("fWonAt").value) $("fWonAt").value = todayISO();
+    if(s === "applied") $("fWonAt").value = "";
   }
 
   function openSheet(id){
     editingId = id || null;
-    var it = id ? state.items.filter(function(x){ return x.id === id; })[0] : null;
+    var it = id ? findItem(id) : null;
     $("sheetTitle").textContent = it ? "체험단 수정" : "체험단 추가";
     $("btnDelete").hidden = !it;
     $("saveNote").textContent = it ? "수정 내용은 바로 저장돼요" : "저장하면 이 기기에 자동으로 보관돼요";
@@ -1114,20 +1228,17 @@
     $("fTitle").value = it ? it.title : "";
     $("fPlatformCustom").value = (it && it.platform === "기타") ? (it.platformCustom || "") : "";
     setFormPlatform(it ? it.platform : "리뷰노트");
-    setFormStatus(it ? it.status : "ongoing");
-    $("fDeadline").value = it ? it.deadline : "";
-    $("fBenefits").value = it ? it.benefits : "";
-    $("fKeywords").value = it ? it.keywords : "";
-    $("fMission").value = it ? it.mission : "";
+    $("fAppliedAt").value = it ? it.appliedAt : todayISO();
+    $("fAnnounceAt").value = it ? it.announceAt : "";
+    $("fWonAt").value = it ? it.wonAt : "";
+    setFormStatus(it ? it.status : "applied");
     $("fLink").value = it ? it.link : "";
+    $("fMemo").value = it ? it.memo : "";
 
     $("itemForm").scrollTop = 0;
     $("sheetBackdrop").classList.add("open");
     document.body.style.overflow = "hidden";
-    if(!it){
-      // suggest a deadline a week out only as placeholder – leave blank
-      setTimeout(function(){ $("fTitle").focus(); }, 220);
-    }
+    if(!it) setTimeout(function(){ $("fTitle").focus(); }, 220);
   }
   function closeSheet(){
     $("sheetBackdrop").classList.remove("open");
@@ -1149,65 +1260,47 @@
       return;
     }
     var custom = $("fPlatformCustom").value.trim();
-    if(formPlatform === "기타" && !custom){
-      // allowed: keep as 기타
-    }
     var link = $("fLink").value.trim();
     if(link && !/^https?:\/\//i.test(link)) link = "https://" + link.replace(/^\/+/, "");
 
-    var it = editingId ? state.items.filter(function(x){ return x.id === editingId; })[0] : null;
+    var appliedAt = parseISO($("fAppliedAt").value) ? $("fAppliedAt").value : "";
+    if(!appliedAt) appliedAt = todayISO();
+    var announceAt = parseISO($("fAnnounceAt").value) ? $("fAnnounceAt").value : "";
+    var wonAt = formStatus === "won" ? $("fWonAt").value : "";
+    if(formStatus === "won" && !parseISO(wonAt)) wonAt = todayISO();
+
+    var it = editingId ? findItem(editingId) : null;
     if(it){
-      it.title = title;
+      it.title = title.slice(0,90);
       it.platform = formPlatform;
       it.platformCustom = formPlatform === "기타" ? custom.slice(0,20) : "";
-      if(formStatus !== it.status){
-        it.completedAt = formStatus === "done" ? Date.now() : null;
-      }
       it.status = formStatus;
-      it.deadline = parseISO($("fDeadline").value) ? $("fDeadline").value : "";
-      it.benefits = $("fBenefits").value.trim();
-      it.keywords = $("fKeywords").value.trim();
-      it.mission = $("fMission").value.trim();
+      it.appliedAt = appliedAt;
+      it.announceAt = announceAt;
+      it.wonAt = wonAt;
+      if(formStatus !== "won") it.reviewDone = false;
       it.link = link;
+      it.memo = $("fMemo").value.trim().slice(0,500);
       it.updatedAt = Date.now();
       toast("수정했어요");
     } else {
       var item = normalize({
         id: uid(), title: title, platform: formPlatform, platformCustom: custom,
-        status: formStatus, deadline: $("fDeadline").value,
-        benefits: $("fBenefits").value, keywords: $("fKeywords").value,
-        mission: $("fMission").value, link: link,
-        createdAt: Date.now(), updatedAt: Date.now(),
-        completedAt: formStatus === "done" ? Date.now() : null
+        status: formStatus, appliedAt: appliedAt, announceAt: announceAt, wonAt: wonAt,
+        reviewDone: false, memo: $("fMemo").value, link: link,
+        createdAt: Date.now(), updatedAt: Date.now()
       });
       state.items.push(item);
-      toast("추가했어요");
+      toast(formStatus === "won" ? "당첨된 곳에 추가했어요" : "추가했어요");
     }
     save();
     closeSheet();
     render();
   }
 
-  function deleteItem(){
+  function deleteFromSheet(){
     if(!editingId) return;
-    var it = state.items.filter(function(x){ return x.id === editingId; })[0];
-    if(!it) return;
-    var id = editingId;
-    ask({
-      title: "삭제할까요?",
-      message: "“" + (it.title.length > 26 ? it.title.slice(0,26) + "…" : it.title) + "”\n기록이 바로 사라지고 되돌릴 수 없어요.",
-      buttons: [
-        { label:"삭제", value:"del", style:"danger" },
-        { label:"취소", value:"cancel", style:"plain" }
-      ]
-    }).then(function(v){
-      if(v !== "del") return;
-      state.items = state.items.filter(function(x){ return x.id !== id; });
-      save();
-      closeSheet();
-      render();
-      toast("삭제했어요");
-    });
+    deleteItem(editingId);
   }
 
   /* ---------------- backup ---------------- */
@@ -1218,7 +1311,7 @@
     }
     var data = {
       app: "pickle-exp-manager",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       items: state.items
     };
@@ -1245,7 +1338,9 @@
         ask({ title:"불러오기 실패", message:"체험단 목록 형식이 아니에요. 내보내기로 만든 JSON 파일을 선택해 주세요.", buttons:[{label:"확인", value:1, style:"primary"}] });
         return;
       }
-      var clean = list.map(normalize).filter(Boolean);
+      var clean = list.map(function(it){
+        return (it && (it.status === "ongoing" || it.status === "done")) ? migrateV1(it) : normalize(it);
+      }).filter(Boolean);
       if(!clean.length){
         ask({ title:"불러올 항목이 없어요", message:"파일에 저장된 체험단 기록이 0건이에요.", buttons:[{label:"확인", value:1, style:"primary"}] });
         return;
@@ -1294,7 +1389,7 @@
   }
   function clearSample(){
     var n = state.items.filter(function(i){ return i.sample; }).length;
-    if(!n) { toast("지울 예시 데이터가 없어요"); return; }
+    if(!n){ toast("지울 예시 데이터가 없어요"); return; }
     ask({
       title: "예시 데이터를 비울까요?",
       message: "예시 항목 " + n + "건만 지우고, 직접 추가한 기록은 그대로 둡니다.",
@@ -1331,46 +1426,24 @@
 
     $("btnAdd").addEventListener("click", function(){ openSheet(null); });
 
-    $("statAll").addEventListener("click", function(){
-      state.status = "all"; state.dueOnly = false; state.platform = "all";
+    function goTab(tab){
+      state.tab = tab;
       render();
-    });
-    $("statOngoing").addEventListener("click", function(){
-      state.status = state.status === "ongoing" ? "all" : "ongoing";
-      state.dueOnly = false;
-      render();
-    });
-    $("statDone").addEventListener("click", function(){
-      state.status = state.status === "done" ? "all" : "done";
-      state.dueOnly = false;
-      render();
-    });
-    $("statDue").addEventListener("click", function(){
-      state.dueOnly = !state.dueOnly;
-      if(state.dueOnly) state.status = "all";
-      render();
-      if(state.dueOnly && !filtered().length) toast("7일 안에 마감되는 진행중 체험단이 없어요");
-    });
-    $("btnClearDue").addEventListener("click", function(){ state.dueOnly = false; render(); });
+    }
+    $("statAll").addEventListener("click", function(){ goTab("all"); });
+    $("statApplied").addEventListener("click", function(){ goTab("applied"); });
+    $("statWon").addEventListener("click", function(){ goTab("won"); });
+    $("statCancelled").addEventListener("click", function(){ goTab("cancelled"); });
 
     Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
-      b.addEventListener("click", function(){
-        state.status = b.getAttribute("data-status");
-        if(state.status !== "all") state.dueOnly = false;
-        render();
-      });
-    });
-
-    $("sortSelect").addEventListener("change", function(e){
-      state.sort = e.target.value;
-      render();
+      b.addEventListener("click", function(){ goTab(b.getAttribute("data-tab")); });
     });
 
     // sheet
     $("sheetClose").addEventListener("click", closeSheet);
     $("sheetBackdrop").addEventListener("click", function(e){ if(e.target === $("sheetBackdrop")) closeSheet(); });
     $("btnSave").addEventListener("click", saveForm);
-    $("btnDelete").addEventListener("click", deleteItem);
+    $("btnDelete").addEventListener("click", deleteFromSheet);
     $("itemForm").addEventListener("submit", function(e){ e.preventDefault(); saveForm(); });
     Array.prototype.forEach.call($("statusSeg").children, function(b){
       b.addEventListener("click", function(){ setFormStatus(b.getAttribute("data-v")); });
@@ -1445,12 +1518,12 @@
     // esc
     document.addEventListener("keydown", function(e){
       if(e.key !== "Escape") return;
-      if($("dialogWrap").classList.contains("open")) { closeDialog(null); return; }
-      if($("sheetBackdrop").classList.contains("open")) { closeSheet(); return; }
-      if($("settingsBackdrop").classList.contains("open")) { closeSettings(); }
+      if($("dialogWrap").classList.contains("open")){ closeDialog(null); return; }
+      if($("sheetBackdrop").classList.contains("open")){ closeSheet(); return; }
+      if($("settingsBackdrop").classList.contains("open")){ closeSettings(); }
     });
 
-    // keep dates fresh when the app returns to foreground after midnight
+    // keep the date fresh when the app returns to foreground after midnight
     document.addEventListener("visibilitychange", function(){
       if(document.visibilityState === "visible") render();
     });
@@ -1473,12 +1546,10 @@
       x.lineTo(r, h); x.quadraticCurveTo(0, h, 0, h - r);
       x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0);
       x.closePath(); x.fill();
-      // soft top highlight
       var hg = x.createLinearGradient(0, 0, 0, 96);
       hg.addColorStop(0, "rgba(255,255,255,.16)");
       hg.addColorStop(1, "rgba(255,255,255,0)");
       x.fillStyle = hg; x.fill();
-      // check mark
       x.strokeStyle = "#FFFFFF";
       x.lineWidth = 15; x.lineCap = "round"; x.lineJoin = "round";
       x.beginPath();
@@ -1507,11 +1578,12 @@
   bind();
   render();
 
-  // expose a tiny hook for automated checks
+  // tiny hook for automated checks
   window.__expManager = {
     state: state,
     count: function(){ return state.items.length; },
-    filtered: filtered
+    filtered: filtered,
+    tab: function(t){ state.tab = t; render(); }
   };
 })();
 </script>
