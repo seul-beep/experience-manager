@@ -202,7 +202,6 @@
   }
   .badge[data-p="리뷰노트"]{background:#E8F1EC;color:#2D6A4F}
   .badge[data-p="미블"]{background:#E8EDF6;color:#3E5E8E}
-  .badge[data-p="무신사"]{background:#ECECEC;color:#232323}
   .badge[data-p="강남맛집"]{background:#FBEAE3;color:#B0512F}
   .badge[data-p="포포몬"]{background:#FBF0DC;color:#9C6A12}
   .badge[data-p="디너의여왕"]{background:#F1E9F4;color:#7A4E86}
@@ -620,7 +619,7 @@
 
   var STORE_KEY = "pickle_exp_manager_v2";
   var LEGACY_KEY = "pickle_exp_manager_v1";
-  var PLATFORMS = ["리뷰노트","미블","무신사","강남맛집","포포몬","디너의여왕","기타"];
+  var PLATFORMS = ["리뷰노트","미블","강남맛집","포포몬","디너의여왕","기타"];
   var REGIONS = ["검단","계양","김포","배송"];
   var STATUSES = ["applied","won","cancelled"];
   var WEEK = ["일","월","화","수","목","금","토"];
@@ -833,9 +832,6 @@
       { title:"미니 무선 청소기 체험", platform:"미블", status:"applied",
         appliedAt:day(-1), announceAt:day(4),
         memo:"개봉샷 1장 + 사용 영상 15초 · 3일 내 업로드" },
-      { title:"가을 아우터 코디 3종", platform:"무신사", status:"applied",
-        appliedAt:day(-4), announceAt:"",
-        memo:"착용컷 3장 · 사이즈 후기 포함 · 리뷰 400자" },
       { title:"키즈 카페 2인 이용권", platform:"포포몬", status:"applied",
         appliedAt:day(-5), announceAt:day(1),
         memo:"아이와 방문 후기 · 사진 8장" },
@@ -913,7 +909,7 @@
   function filtered(){
     return state.items.filter(function(it){
       if(state.tab !== "all" && it.status !== state.tab) return false;
-      if(state.platform !== "all" && platformLabel(it) !== state.platform) return false;
+      if(state.platform !== "all" && it.platform !== state.platform) return false;
       if(!matchesQuery(it, state.q.trim())) return false;
       return true;
     }).sort(compare);
@@ -1027,9 +1023,7 @@
     }));
     save();
     render();
-    toast(c.platform === "무신사"
-      ? "‘신청한 곳’에 담았어요 · 무신사 앱에서 신청을 마쳐 주세요"
-      : "‘신청한 곳’에 담았어요 · 공고에서 신청을 마쳐 주세요");
+    toast("‘신청한 곳’에 담았어요 · 공고에서 신청을 마쳐 주세요");
   }
   function hideCampaign(id){
     if(!id || isHiddenCampaign(id)) return;
@@ -1225,7 +1219,7 @@
     p.textContent = state.campaigns.length ? "지금은 새 공고가 없어요" : "아직 올라온 공고가 없어요";
     sub.textContent = state.campaigns.length
       ? "신청했거나 숨긴 공고만 남았어요 · 설정에서 숨긴 공고를 되살릴 수 있어요"
-      : "피클이 매일 아침 무신사·검단·계양·김포 공고를 찾아 여기에 올려요";
+      : "피클이 매일 아침 검단·계양·김포·배송 공고를 찾아 여기에 올려요";
     box.appendChild(p); box.appendChild(sub);
     return box;
   }
